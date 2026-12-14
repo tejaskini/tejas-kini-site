@@ -1,6 +1,15 @@
 export type Availability = 'open' | 'casual' | 'available' | 'busy' | 'hidden';
 
-export interface ProfileData {
+export interface TimestampedData {
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OrderedData extends TimestampedData {
+  order?: number;
+}
+
+export interface ProfileData extends TimestampedData {
   _id?: string;
   name?: string;
   headline?: string;
@@ -11,10 +20,15 @@ export interface ProfileData {
   phone?: string;
   location?: string;
   availability?: Availability;
-  socials?: Record<string, string | undefined>;
+  socials?: {
+    github?: string;
+    linkedin?: string;
+    twitter?: string;
+    website?: string;
+  };
 }
 
-export interface ProjectData {
+export interface ProjectData extends OrderedData {
   _id: string;
   slug: string;
   title: string;
@@ -27,7 +41,7 @@ export interface ProjectData {
   featured?: boolean;
 }
 
-export interface ExperienceData {
+export interface ExperienceData extends OrderedData {
   _id: string;
   company: string;
   role: string;
@@ -37,14 +51,14 @@ export interface ExperienceData {
   description?: string;
 }
 
-export interface SkillData {
+export interface SkillData extends OrderedData {
   _id: string;
   name: string;
   category?: string;
   level?: number;
 }
 
-export interface CertificateData {
+export interface CertificateData extends OrderedData {
   _id: string;
   title: string;
   category: string;
@@ -55,7 +69,7 @@ export interface CertificateData {
   description?: string;
 }
 
-export interface BlogData {
+export interface BlogData extends TimestampedData {
   _id: string;
   slug: string;
   title: string;
@@ -63,7 +77,25 @@ export interface BlogData {
   content?: string;
   coverImage?: string;
   tags?: string[];
+  published?: boolean;
   publishedAt?: string;
+}
+
+export interface MessageData extends TimestampedData {
+  _id?: string;
+  name: string;
+  email: string;
+  body: string;
+  read?: boolean;
+}
+
+export interface PortfolioData {
+  profile: ProfileData;
+  projects: ProjectData[];
+  experience: ExperienceData[];
+  skills: SkillData[];
+  certificates: CertificateData[];
+  blogs: BlogData[];
 }
 
 export const navigation = [
