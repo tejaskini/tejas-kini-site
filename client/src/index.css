@@ -35,7 +35,6 @@ a, button, input, textarea, select { -webkit-tap-highlight-color: transparent; }
   @apply text-emerald-700 dark:text-emerald-400;
 }
 
-@utility spotlight { @apply card; }
 @utility status-dot { @apply inline-block h-2 w-2 rounded-full bg-emerald-500; }
 
 @media (prefers-reduced-motion: reduce) {

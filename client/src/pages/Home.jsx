@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Award, ArrowRight, BookOpen, Briefcase, Check, Code2, Download, ExternalLink, GraduationCap, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { api, assetUrl, fmtDate, useApi } from '../api.js';
 import Section from '../components/Section.jsx';
@@ -285,13 +284,13 @@ export default function Home() {
       {blogs?.length > 0 && (
         <Section id="blog" eyebrow="06 · Writing" title="Latest Posts">
           <div className="grid gap-6 md:grid-cols-3">
-            {blogs.slice(0, 3).map((b, i) => (
-              <SpotlightCard key={b._id} className="group" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
+            {blogs.slice(0, 3).map((b) => (
+              <SpotlightCard key={b._id} className="group">
                 <Link to={`/blog/${b.slug}`} className="block">
-                  <p className="font-mono text-xs text-violet-500">{fmtDate(b.publishedAt, { dateStyle: 'medium' })}</p>
-                  <h3 className="mt-2 text-lg font-semibold transition group-hover:text-violet-500">{b.title}</h3>
-                  <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{b.excerpt}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm text-violet-500">Read more <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span>
+                  <p className="font-mono text-xs text-emerald-700 dark:text-emerald-400">{fmtDate(b.publishedAt, { dateStyle: 'medium' })}</p>
+                  <h3 className="mt-2 text-lg font-semibold transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">{b.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{b.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400">Read more <ArrowRight size={14} /></span>
                 </Link>
               </SpotlightCard>
             ))}
