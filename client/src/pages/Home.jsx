@@ -36,6 +36,9 @@ function Hero({ profile, skills }) {
             {status.text}
           </div>
         )}
+        {profile.photoUrl && (
+          <img src={assetUrl(profile.photoUrl)} alt={profile.name || ''} className="mb-5 h-24 w-24 rounded-full border border-slate-300 object-cover dark:border-slate-700" />
+        )}
         <p className="mb-3 font-mono text-xs tracking-wide text-emerald-700 dark:text-emerald-400">PROFILE / 200 OK</p>
         <h1 className="text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">{profile.name}</h1>
         {profile.headline && <p className="mt-4 max-w-2xl text-xl leading-relaxed text-slate-600 dark:text-slate-300 sm:text-2xl">{profile.headline}</p>}
@@ -72,7 +75,6 @@ function Hero({ profile, skills }) {
           <span className="font-mono text-xs text-emerald-400">application/json</span>
         </div>
         <pre aria-label="Profile response JSON" className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm"><code>{JSON.stringify(profileResponse, null, 2)}</code></pre>
-        {profile.photoUrl && <img src={assetUrl(profile.photoUrl)} alt={profile.name || ''} className="mx-4 mb-4 h-20 w-20 rounded-lg border border-slate-700 object-cover" />}
       </div>
     </section>
   );
