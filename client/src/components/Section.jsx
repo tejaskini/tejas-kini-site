@@ -1,36 +1,14 @@
-import { motion } from 'framer-motion';
-
 export default function Section({ id, title, eyebrow, subtitle, children }) {
   return (
-    <section id={id} className="scroll-mt-24 py-20">
+    <section id={id} className="scroll-mt-24 border-t border-slate-200 py-14 dark:border-slate-800 sm:py-16">
       {title && (
-        <motion.div
-          className="mb-12"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-        >
-          {eyebrow && <p className="mb-2 font-mono text-sm tracking-widest text-violet-500 uppercase">{eyebrow}</p>}
-          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">{title}</h2>
-          <motion.div
-            className="mt-4 h-1 w-24 origin-left rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          />
-          {subtitle && <p className="mt-4 text-zinc-500 dark:text-zinc-400">{subtitle}</p>}
-        </motion.div>
+        <div className="mb-8 sm:mb-10">
+          {eyebrow && <p className="mb-2 font-mono text-xs tracking-wide text-emerald-700 dark:text-emerald-400">{eyebrow}</p>}
+          <h2 className="text-3xl font-semibold sm:text-4xl">{title}</h2>
+          {subtitle && <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">{subtitle}</p>}
+        </div>
       )}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-      >
-        {children}
-      </motion.div>
+      {children}
     </section>
   );
 }
