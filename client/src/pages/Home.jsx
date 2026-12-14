@@ -18,17 +18,11 @@ function Hero({ profile, skills }) {
     headline: profile.headline,
     ...(profile.location ? { location: profile.location } : {}),
     ...(profile.availability && profile.availability !== 'hidden' ? { availability: profile.availability } : {}),
-    ...(profile.email || profile.phone ? { contact: {
-      ...(profile.email ? { email: profile.email } : {}),
-      ...(profile.phone ? { phone: profile.phone } : {}),
-    } } : {}),
-    ...(profile.resumeUrl ? { resume: assetUrl(profile.resumeUrl) } : {}),
-    ...(skillNames.length ? { skills: skillNames } : {}),
-    ...(socials.length ? { links: Object.fromEntries(socials) } : {}),
+    ...(skillNames.length ? { stack: skillNames.slice(0, 6) } : {}),
   };
 
   return (
-    <section className="grid gap-8 py-12 sm:py-16 lg:min-h-[calc(82vh-4rem)] lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
+    <section className="grid gap-8 py-12 sm:py-16 lg:min-h-[calc(82vh-4rem)] lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:py-20">
       <div>
         {status?.text && (
           <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${status.pill}`}>
@@ -37,7 +31,7 @@ function Hero({ profile, skills }) {
           </div>
         )}
         {profile.photoUrl && (
-          <img src={assetUrl(profile.photoUrl)} alt={profile.name || ''} className="mb-5 h-24 w-24 rounded-full border border-slate-300 object-cover dark:border-slate-700" />
+          <img src={assetUrl(profile.photoUrl)} alt={profile.name || ''} className="mb-6 h-36 w-36 rounded-full border border-slate-300 object-cover dark:border-slate-700 sm:h-48 sm:w-48 lg:h-56 lg:w-56" />
         )}
         <p className="mb-3 font-mono text-xs tracking-wide text-emerald-700 dark:text-emerald-400">PROFILE / 200 OK</p>
         <h1 className="text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">{profile.name}</h1>
@@ -74,7 +68,7 @@ function Hero({ profile, skills }) {
           <span className="font-mono text-xs text-slate-300">GET /api/profile</span>
           <span className="font-mono text-xs text-emerald-400">application/json</span>
         </div>
-        <pre aria-label="Profile response JSON" className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm"><code>{JSON.stringify(profileResponse, null, 2)}</code></pre>
+        <pre aria-label="Profile response JSON" className="whitespace-pre-wrap break-words p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm"><code>{JSON.stringify(profileResponse, null, 2)}</code></pre>
       </div>
     </section>
   );
