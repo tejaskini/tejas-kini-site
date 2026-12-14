@@ -10,14 +10,19 @@ import { AVAILABILITY } from '../availability.js';
 import { skillGroupLabels } from '../data/portfolioData.ts';
 
 function Hero({ profile, skills }) {
-  const status = AVAILABILITY[profile.availability || 'open'];
+  const status = profile.availability ? AVAILABILITY[profile.availability] : null;
   const socials = Object.entries(profile.socials || {}).filter(([, url]) => url);
   const skillNames = skills.map((skill) => skill.name);
   const profileResponse = {
     name: profile.name,
     headline: profile.headline,
     ...(profile.location ? { location: profile.location } : {}),
-    ...(profile.availability ? { availability: profile.availability } : {}),
+    ...(profile.availability && profile.availability !== 'hidden' ? { availability: profile.availability } : {}),
+    ...(profile.email || profile.phone ? { contact: {
+      ...(profile.email ? { email: profile.email } : {}),
+      ...(profile.phone ? { phone: profile.phone } : {}),
+    } } : {}),
+    ...(profile.resumeUrl ? { resume: assetUrl(profile.resumeUrl) } : {}),
     ...(skillNames.length ? { skills: skillNames } : {}),
     ...(socials.length ? { links: Object.fromEntries(socials) } : {}),
   };
@@ -262,19 +267,19 @@ export default function Home() {
   const projects = useApi('/projects').data;
   const blogs = useApi('/blogs').data;
   if (!profile) {
-    return <div className="flex min-h-[70vh] items-center justify-center"><div className="h-10 w-10 animate-spin rounded-full border-2 border-violet-500 border-t-transparent" /></div>;
+    return <div className="flex min-h-[70vh] items-center justify-center"><div role="status" aria-label="Loading profile" className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent dark:border-emerald-400 dark:border-t-transparent" /></div>;
   }
 
   return (
     <>
       <Hero profile={profile} skills={skills || []} />
       {profile.bio && (
-        <Section id="about" eyebrow="01 · About" title="About Me">
+        <Section id="about" eyebrow="01 / ABOUT" title="About Me">
           <SpotlightCard className="!p-8"><Markdown className="prose-lg">{profile.bio}</Markdown></SpotlightCard>
         </Section>
       )}
-      {skills?.length > 0 && <Section id="skills" eyebrow="02 · Skills" title="My Toolbox" subtitle="Technologies I use to bring ideas to life"><Skills skills={skills} /></Section>}
-      {experience?.length > 0 && <Section id="experience" eyebrow="03 · Experience" title="Where I've Worked"><Timeline items={experience} /></Section>}
+      {skills?.length > 0 && <Section id="skills" eyebrow="02 / SKILLS" title="My Toolbox" subtitle="Technologies I use to bring ideas to life"><Skills skills={skills} /></Section>}
+      {experience?.length > 0 && <Section id="experience" eyebrow="03 / EXPERIENCE" title="Where I've Worked"><Timeline items={experience} /></Section>}
       {certificates?.length > 0 && <Section id="certificates" eyebrow="04 / EDUCATION & CREDENTIALS" title="Education & Certifications"><Certifications items={certificates} /></Section>}
       {projects?.length > 0 && (
         <Section id="projects" eyebrow="05 / PROJECTS" title="Projects">
@@ -282,7 +287,7 @@ export default function Home() {
         </Section>
       )}
       {blogs?.length > 0 && (
-        <Section id="blog" eyebrow="06 · Writing" title="Latest Posts">
+        <Section id="blog" eyebrow="06 / WRITING" title="Latest Posts">
           <div className="grid gap-6 md:grid-cols-3">
             {blogs.slice(0, 3).map((b) => (
               <SpotlightCard key={b._id} className="group">
