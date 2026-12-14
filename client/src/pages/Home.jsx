@@ -151,32 +151,32 @@ function Certifications({ items }) {
   }, {});
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2">
       {Object.entries(groups).map(([category, group]) => {
         const Icon = certificateIcons[category.toLowerCase()] || Award;
         return (
           <div key={category}>
-            <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-              <Icon size={20} className="text-violet-500" />{category[0].toUpperCase() + category.slice(1)}
+            <h3 className="mb-3 flex items-center gap-2 font-mono text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <Icon size={16} className="text-emerald-700 dark:text-emerald-400" />{category}
             </h3>
             <div className="space-y-4">
               {group.map((item) => (
-                <SpotlightCard key={item._id} className="!p-5">
+                <article key={item._id} className="card">
                   <h4 className="font-semibold">{item.title}</h4>
-                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{item.issuer}</p>
-                  {item.issueDate && <p className="mt-2 font-mono text-xs text-violet-500">{fmtDate(item.issueDate)}</p>}
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{item.issuer}</p>
+                  {item.issueDate && <p className="mt-3 font-mono text-xs text-slate-500">{fmtDate(item.issueDate)}</p>}
                   {item.description && <Markdown className="mt-3 text-sm">{item.description}</Markdown>}
                   {item.fileUrl && (
-                    <a href={assetUrl(item.fileUrl)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm text-violet-500 hover:text-fuchsia-500">
+                    <a href={assetUrl(item.fileUrl)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300">
                       Open certificate file <ExternalLink size={14} />
                     </a>
                   )}
                   {item.credentialUrl && (
-                    <a href={item.credentialUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm text-violet-500 hover:text-fuchsia-500">
+                    <a href={item.credentialUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300">
                       Verify credential <ExternalLink size={14} />
                     </a>
                   )}
-                </SpotlightCard>
+                </article>
               ))}
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function Home() {
       )}
       {skills?.length > 0 && <Section id="skills" eyebrow="02 · Skills" title="My Toolbox" subtitle="Technologies I use to bring ideas to life"><Skills skills={skills} /></Section>}
       {experience?.length > 0 && <Section id="experience" eyebrow="03 · Experience" title="Where I've Worked"><Timeline items={experience} /></Section>}
-      {certificates?.length > 0 && <Section id="certificates" eyebrow="04 · Education & Certificates" title="Learning & Credentials"><Certifications items={certificates} /></Section>}
+      {certificates?.length > 0 && <Section id="certificates" eyebrow="04 / EDUCATION & CREDENTIALS" title="Education & Certifications"><Certifications items={certificates} /></Section>}
       {projects?.length > 0 && (
         <Section id="projects" eyebrow="05 · Projects" title="Things I've Built" subtitle="Hover a card — click Explain for the full story">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{projects.map((p, i) => <ProjectCard key={p._id} p={p} index={i} />)}</div>
