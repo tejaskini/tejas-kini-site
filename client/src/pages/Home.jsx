@@ -252,8 +252,8 @@ export default function Home() {
       {experience?.length > 0 && <Section id="experience" eyebrow="03 · Experience" title="Where I've Worked"><Timeline items={experience} /></Section>}
       {certificates?.length > 0 && <Section id="certificates" eyebrow="04 / EDUCATION & CREDENTIALS" title="Education & Certifications"><Certifications items={certificates} /></Section>}
       {projects?.length > 0 && (
-        <Section id="projects" eyebrow="05 · Projects" title="Things I've Built" subtitle="Hover a card — click Explain for the full story">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{projects.map((p, i) => <ProjectCard key={p._id} p={p} index={i} />)}</div>
+        <Section id="projects" eyebrow="05 / PROJECTS" title="Projects">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{projects.map((p) => <ProjectCard key={p._id} p={p} />)}</div>
         </Section>
       )}
       {blogs?.length > 0 && (

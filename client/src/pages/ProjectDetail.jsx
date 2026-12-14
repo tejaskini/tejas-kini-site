@@ -6,22 +6,27 @@ import Markdown from '../components/Markdown.jsx';
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { data: p, error } = useApi(`/projects/${slug}`);
-  if (error) return <p className="py-32 text-center text-zinc-500">Project not found.</p>;
-  if (!p) return <p className="py-32 text-center text-zinc-500">Loading…</p>;
+  if (error) return <p className="py-32 text-center text-slate-500">Project not found.</p>;
+  if (!p) return <p className="py-32 text-center text-slate-500">Loading…</p>;
   return (
-    <article className="mx-auto max-w-3xl py-16">
-      <Link to="/#projects" className="mb-8 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-indigo-500"><ArrowLeft size={16} />All projects</Link>
-      <h1 className="text-4xl font-extrabold tracking-tight">{p.title}</h1>
-      <p className="mt-3 text-lg text-zinc-500">{p.summary}</p>
-      <div className="mt-6 flex flex-wrap gap-2">
-        {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" className="btn-primary"><ExternalLink size={16} />Live Demo</a>}
-        {p.sourceUrl && <a href={p.sourceUrl} target="_blank" rel="noreferrer" className="btn-ghost"><Code2 size={16} />Source Code</a>}
-      </div>
-      <div className="mt-6 flex flex-wrap gap-1.5">
-        {p.techStack?.map((t) => <span key={t} className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-sm text-indigo-600 dark:text-indigo-300">{t}</span>)}
-      </div>
-      {p.coverImage && <img src={assetUrl(p.coverImage)} alt={p.title} className="mt-10 w-full rounded-2xl border border-zinc-200 dark:border-zinc-800" />}
-      <Markdown className="mt-10">{p.description}</Markdown>
+    <article className="mx-auto max-w-4xl py-10 sm:py-14">
+      <Link to="/#projects" className="mb-8 inline-flex items-center gap-2 font-mono text-xs text-slate-500 hover:text-emerald-700 dark:hover:text-emerald-400"><ArrowLeft size={14} />ALL PROJECTS</Link>
+      <header className="border-b border-slate-200 pb-6 dark:border-slate-800">
+        <p className="mb-3 font-mono text-xs text-emerald-700 dark:text-emerald-400">PROJECT / DETAIL</p>
+        <h1 className="text-3xl font-semibold sm:text-4xl">{p.title}</h1>
+        {p.summary && <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">{p.summary}</p>}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" className="btn-primary"><ExternalLink size={16} />Live Demo</a>}
+          {p.sourceUrl && <a href={p.sourceUrl} target="_blank" rel="noreferrer" className="btn-ghost"><Code2 size={16} />Source Code</a>}
+        </div>
+        {p.techStack?.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {p.techStack.map((technology) => <li key={technology} className="rounded-md border border-slate-300 px-2.5 py-1 font-mono text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{technology}</li>)}
+          </ul>
+        )}
+      </header>
+      {p.coverImage && <img src={assetUrl(p.coverImage)} alt={p.title} className="mt-8 w-full rounded-xl border border-slate-200 dark:border-slate-800" />}
+      {p.description && <Markdown className="prose-lg mt-8">{p.description}</Markdown>}
     </article>
   );
 }
