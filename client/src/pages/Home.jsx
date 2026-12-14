@@ -107,7 +107,8 @@ function Skills({ skills }) {
           <ul className="flex flex-wrap gap-2">
             {groups[category].map((skill) => (
               <li key={skill._id} className="rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-[#0b0f0d] dark:text-slate-200">
-                {skill.name}
+                <span>{skill.name}</span>
+                {skill.level != null && <span className="ml-2 font-mono text-xs text-slate-500 dark:text-slate-400">level {skill.level}/5</span>}
               </li>
             ))}
           </ul>
