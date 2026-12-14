@@ -1,11 +1,11 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
+import { lazy, Suspense } from 'react';
+
+const MarkdownRenderer = lazy(() => import('./MarkdownRenderer.jsx'));
 
 export default function Markdown({ children, className = '' }) {
   return (
-    <div className={`prose prose-zinc max-w-none dark:prose-invert prose-a:text-emerald-700 dark:prose-a:text-emerald-400 prose-pre:bg-[#101613] ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{children || ''}</ReactMarkdown>
-    </div>
+    <Suspense fallback={<div aria-busy="true" className={`min-h-5 ${className}`} />}>
+      <MarkdownRenderer className={className}>{children}</MarkdownRenderer>
+    </Suspense>
   );
 }
