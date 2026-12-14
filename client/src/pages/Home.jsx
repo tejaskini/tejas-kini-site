@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Award, ArrowRight, BookOpen, Briefcase, Check, Code2, Download, ExternalLink, Globe, GraduationCap, Mail, MapPin, Phone, Send, Sparkles } from 'lucide-react';
@@ -9,126 +9,66 @@ import ProjectCard from '../components/ProjectCard.jsx';
 import SpotlightCard from '../components/SpotlightCard.jsx';
 import { AVAILABILITY } from '../availability.js';
 
-// Types each word, deletes it, moves to the next. One word = type once and stop.
-function useTypewriter(words, speed = 70, pause = 1800) {
-  const [text, setText] = useState('');
-  const key = words.join('|');
-  useEffect(() => {
-    if (!words.length) return;
-    let w = 0, i = 0, del = false, t;
-    const tick = () => {
-      const word = words[w];
-      i += del ? -1 : 1;
-      setText(word.slice(0, i));
-      if (!del && i === word.length) {
-        if (words.length === 1) return;
-        del = true;
-        t = setTimeout(tick, pause);
-        return;
-      }
-      if (del && i === 0) { del = false; w = (w + 1) % words.length; }
-      t = setTimeout(tick, del ? speed / 2 : speed);
-    };
-    t = setTimeout(tick, 900);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return text;
-}
-
-function AnimatedName({ text }) {
-  return (
-    <motion.h1
-      className="font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl"
-      initial="hidden" animate="show"
-      variants={{ show: { transition: { staggerChildren: 0.04, delayChildren: 0.3 } } }}
-    >
-      {text.split(' ').map((word, wi) => (
-        <span key={wi} className="mr-[0.25em] inline-block whitespace-nowrap">
-          {[...word].map((ch, ci) => (
-            <motion.span
-              key={ci}
-              className="inline-block"
-              variants={{ hidden: { opacity: 0, y: 60, rotateX: -90 }, show: { opacity: 1, y: 0, rotateX: 0, transition: { type: 'spring', damping: 12, stiffness: 120 } } }}
-            >
-              {ch}
-            </motion.span>
-          ))}
-        </span>
-      ))}
-    </motion.h1>
-  );
-}
-
 function Hero({ profile, skills }) {
-  const roles = (profile.headline || '').split('|').map((s) => s.trim()).filter(Boolean);
-  const typed = useTypewriter(roles);
   const status = AVAILABILITY[profile.availability || 'open'];
   const socials = Object.entries(profile.socials || {}).filter(([, url]) => url);
-  const chips = skills.slice(0, 4).map((s) => s.name);
-  const chipPos = ['-left-6 top-8', '-right-8 top-1/3', '-left-10 bottom-12', '-right-2 bottom-2'];
-  const fade = (delay) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay } });
+  const skillNames = skills.map((skill) => skill.name);
+  const profileResponse = {
+    name: profile.name,
+    headline: profile.headline,
+    ...(profile.location ? { location: profile.location } : {}),
+    ...(profile.availability ? { availability: profile.availability } : {}),
+    ...(skillNames.length ? { skills: skillNames } : {}),
+    ...(socials.length ? { links: Object.fromEntries(socials) } : {}),
+  };
 
   return (
-    <section className="relative flex min-h-[calc(100vh-73px)] flex-col-reverse items-center justify-center gap-14 py-16 md:flex-row md:gap-8">
-      <div className="flex-1">
+    <section className="grid gap-8 py-12 sm:py-16 lg:min-h-[calc(82vh-4rem)] lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
+      <div>
         {status?.text && (
-          <motion.div {...fade(0.1)} className={`mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur ${status.pill}`}>
-            <span className="relative flex h-2 w-2">
-              {status.ping && <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${status.ping}`} />}
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${status.dot}`} />
-            </span>
+          <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${status.pill}`}>
+            <span className={`h-2 w-2 rounded-full ${status.dot}`} />
             {status.text}
-          </motion.div>
+          </div>
         )}
-        <motion.p {...fade(0.2)} className="mb-3 text-lg text-zinc-500 dark:text-zinc-400">Hi there 👋, I'm</motion.p>
-        <AnimatedName text={profile.name || ''} />
-        <motion.p {...fade(0.9)} className="mt-5 h-10 font-display text-2xl font-semibold md:text-3xl">
-          <span className="gradient-text">{typed}</span><span className="caret ml-0.5 text-violet-500">|</span>
-        </motion.p>
-        {profile.location && <motion.p {...fade(1)} className="mt-3 flex items-center gap-1.5 text-zinc-500"><MapPin size={16} />{profile.location}</motion.p>}
-        <motion.div {...fade(1.1)} className="mt-8 flex flex-wrap gap-3">
-          {profile.resumeUrl && <a href={assetUrl(profile.resumeUrl)} target="_blank" rel="noreferrer" className="btn-primary !px-5 !py-3"><Download size={16} />Download Resume</a>}
-          <a href="#projects" className="btn-ghost !px-5 !py-3">View my work <ArrowRight size={16} /></a>
-        </motion.div>
+        <p className="mb-3 font-mono text-xs tracking-wide text-emerald-700 dark:text-emerald-400">PROFILE / 200 OK</p>
+        <h1 className="text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">{profile.name}</h1>
+        {profile.headline && <p className="mt-4 max-w-2xl text-xl leading-relaxed text-slate-600 dark:text-slate-300 sm:text-2xl">{profile.headline}</p>}
+        {profile.location && <p className="mt-4 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><MapPin size={16} />{profile.location}</p>}
+        {skills.length > 0 && (
+          <div className="mt-7">
+            <p className="mb-2 font-mono text-xs text-slate-500">STACK</p>
+            <div className="flex flex-wrap gap-2">
+              {skills.slice(0, 6).map((skill) => (
+                <span key={skill._id} className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-700 dark:border-slate-700 dark:bg-[#111714] dark:text-slate-200">{skill.name}</span>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#projects" className="btn-primary"><Code2 size={16} />Projects</a>
+          {profile.resumeUrl && <a href={assetUrl(profile.resumeUrl)} target="_blank" rel="noreferrer" className="btn-ghost"><Download size={16} />Resume</a>}
+          <a href="#contact" className="btn-ghost"><Mail size={16} />Contact</a>
+        </div>
         {socials.length > 0 && (
-          <motion.div {...fade(1.2)} className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             {socials.map(([name, url]) => (
-              <motion.a whileHover={{ y: -3 }} key={name} href={url} target="_blank" rel="noreferrer" className="btn-ghost !rounded-full !px-3 !py-1 capitalize">
-                {name === 'github' ? <Code2 size={14} /> : <Globe size={14} />}{name}
-              </motion.a>
+              <a key={name} href={url} target="_blank" rel="noreferrer" className="rounded-md px-2 py-1 font-mono text-xs text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-emerald-700 dark:decoration-slate-700 dark:hover:text-emerald-400">
+                {name}
+              </a>
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: 'easeOut' }}
-        className="relative"
-      >
-        <div className="absolute -inset-10 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 opacity-30 blur-3xl" />
-        <motion.div animate={{ y: [0, -14, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="relative">
-          <div className="spin-slow absolute -inset-1.5 rounded-full bg-[conic-gradient(from_0deg,#6366f1,#d946ef,#22d3ee,#6366f1)]" />
-          {profile.photoUrl
-            ? <img src={assetUrl(profile.photoUrl)} alt={profile.name} className="relative h-64 w-64 rounded-full border-4 border-zinc-50 object-cover md:h-80 md:w-80 dark:border-[#05050a]" />
-            : <div className="relative flex h-64 w-64 items-center justify-center rounded-full border-4 border-zinc-50 bg-gradient-to-br from-indigo-600 to-fuchsia-600 font-display text-8xl font-bold text-white md:h-80 md:w-80 dark:border-[#05050a]">{profile.name?.[0]}</div>}
-        </motion.div>
-        {chips.map((c, i) => (
-          <motion.span
-            key={c}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1, y: [0, i % 2 ? 10 : -10, 0] }}
-            transition={{ opacity: { delay: 1.2 + i * 0.15 }, scale: { delay: 1.2 + i * 0.15, type: 'spring' }, y: { duration: 4 + i, repeat: Infinity, ease: 'easeInOut' } }}
-            className={`absolute ${chipPos[i]} hidden rounded-xl border border-white/20 bg-white/70 px-3 py-1.5 text-sm font-medium shadow-xl backdrop-blur-md sm:block dark:bg-zinc-900/70`}
-          >
-            <Sparkles size={12} className="mr-1 inline text-violet-500" />{c}
-          </motion.span>
-        ))}
-      </motion.div>
-
-      <a href="#about" aria-label="Scroll down" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 md:block">
-        <div className="flex h-10 w-6 justify-center rounded-full border-2 border-zinc-400/60 pt-2"><span className="scroll-dot h-2 w-1 rounded-full bg-violet-500" /></div>
-      </a>
+      <div className="overflow-hidden rounded-xl border border-slate-700 bg-[#101613] shadow-xl shadow-black/10">
+        <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+          <span className="font-mono text-xs text-slate-300">GET /api/profile</span>
+          <span className="font-mono text-xs text-emerald-400">application/json</span>
+        </div>
+        <pre aria-label="Profile response JSON" className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm"><code>{JSON.stringify(profileResponse, null, 2)}</code></pre>
+        {profile.photoUrl && <img src={assetUrl(profile.photoUrl)} alt={profile.name || ''} className="mx-4 mb-4 h-20 w-20 rounded-lg border border-slate-700 object-cover" />}
+      </div>
     </section>
   );
 }
