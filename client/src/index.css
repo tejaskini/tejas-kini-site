@@ -37,6 +37,38 @@ a, button, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 
 @utility status-dot { @apply inline-block h-2 w-2 rounded-full bg-emerald-500; }
 
+.sdlc-progress-track {
+  position: absolute;
+  top: 1.75rem;
+  bottom: 1.75rem;
+  left: 1.25rem;
+  width: 1px;
+  background-color: rgb(148 163 184 / 0.55);
+}
+.sdlc-progress-fill {
+  width: 100%;
+  height: var(--sdlc-progress, 0%);
+  background-color: #059669;
+  transition: height 250ms ease;
+}
+.dark .sdlc-progress-fill { background-color: #34d399; }
+
+@media (min-width: 768px) {
+  .sdlc-progress-track {
+    top: 1.25rem;
+    right: 7.142857%;
+    bottom: auto;
+    left: 7.142857%;
+    width: auto;
+    height: 1px;
+  }
+  .sdlc-progress-fill {
+    width: var(--sdlc-progress, 0%);
+    height: 100%;
+    transition: width 250ms ease;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

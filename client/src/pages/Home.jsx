@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Award, ArrowRight, BookOpen, Briefcase, Check, Code2, Download, ExternalLink, GraduationCap, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { api, assetUrl, fmtDate, useApi } from '../api.js';
@@ -7,7 +7,7 @@ import Markdown from '../components/Markdown.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import SpotlightCard from '../components/SpotlightCard.jsx';
 import { AVAILABILITY } from '../availability.js';
-import { skillGroupLabels } from '../data/portfolioData.ts';
+import { skillGroupLabels, sdlcModes, sdlcPhases } from '../data/portfolioData.ts';
 
 function Hero({ profile, skills }) {
   const status = profile.availability ? AVAILABILITY[profile.availability] : null;
@@ -18,7 +18,13 @@ function Hero({ profile, skills }) {
     headline: profile.headline,
     ...(profile.location ? { location: profile.location } : {}),
     ...(profile.availability && profile.availability !== 'hidden' ? { availability: profile.availability } : {}),
-    ...(skillNames.length ? { stack: skillNames.slice(0, 6) } : {}),
+    ...(profile.email || profile.phone ? { contact: {
+      ...(profile.email ? { email: profile.email } : {}),
+      ...(profile.phone ? { phone: profile.phone } : {}),
+    } } : {}),
+    ...(profile.resumeUrl ? { resume: assetUrl(profile.resumeUrl) } : {}),
+    ...(skillNames.length ? { skills: skillNames } : {}),
+    ...(socials.length ? { links: Object.fromEntries(socials) } : {}),
   };
 
   return (
@@ -68,7 +74,7 @@ function Hero({ profile, skills }) {
           <span className="font-mono text-xs text-slate-300">GET /api/profile</span>
           <span className="font-mono text-xs text-emerald-400">application/json</span>
         </div>
-        <pre aria-label="Profile response JSON" className="whitespace-pre-wrap break-words p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm"><code>{JSON.stringify(profileResponse, null, 2)}</code></pre>
+        <pre aria-label="Profile response JSON" className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm"><code>{JSON.stringify(profileResponse, null, 2)}</code></pre>
       </div>
     </section>
   );
@@ -134,6 +140,127 @@ function Timeline({ items }) {
           </li>
         ))}
     </ol>
+  );
+}
+
+function BuildProcess() {
+  const [mode, setMode] = useState('withAI');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPointerOver, setIsPointerOver] = useState(false);
+  const [hasFocusWithin, setHasFocusWithin] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const phaseButtonRefs = useRef([]);
+  const activePhase = sdlcPhases[activeIndex];
+  const details = activePhase[mode];
+  const progress = (activeIndex / (sdlcPhases.length - 1)) * 100;
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(preference.matches);
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion || isPointerOver || hasFocusWithin) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % sdlcPhases.length);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, isPointerOver, hasFocusWithin]);
+
+  const handlePhaseKeyDown = (event, index) => {
+    const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (direction === undefined) return;
+    event.preventDefault();
+    const nextIndex = (index + direction + sdlcPhases.length) % sdlcPhases.length;
+    setActiveIndex(nextIndex);
+    phaseButtonRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    <Section id="how-i-build" eyebrow="PROCESS / SDLC" title="How I Build: AI-Assisted SDLC">
+      <div
+        className="space-y-6"
+        onPointerEnter={() => setIsPointerOver(true)}
+        onPointerLeave={() => setIsPointerOver(false)}
+        onFocusCapture={() => setHasFocusWithin(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setHasFocusWithin(false);
+        }}
+      >
+        <div role="group" aria-label="Workflow comparison mode" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {Object.entries(sdlcModes).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={mode === value}
+              onClick={() => setMode(value)}
+              className={`card flex min-h-14 items-center justify-between text-left transition-colors ${value === 'withAI' ? 'border-emerald-600/50 bg-emerald-600/5 text-emerald-800 dark:border-emerald-400/50 dark:bg-emerald-400/5 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'} ${mode === value ? 'ring-2 ring-emerald-600 dark:ring-emerald-400' : 'hover:border-slate-400 dark:hover:border-slate-600'}`}
+            >
+              <span className="font-semibold">{label}</span>
+              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${mode === value ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600'}`} />
+            </button>
+          ))}
+        </div>
+
+        <div className="relative">
+          <div aria-hidden="true" className="sdlc-progress-track">
+            <div className="sdlc-progress-fill" style={{ '--sdlc-progress': `${progress}%` }} />
+          </div>
+          <ol className="relative grid grid-cols-1 md:grid-cols-7">
+            {sdlcPhases.map((phase, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <li key={phase.id} className="min-w-0">
+                  <button
+                    ref={(element) => { phaseButtonRefs.current[index] = element; }}
+                    type="button"
+                    aria-pressed={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-controls="sdlc-phase-detail"
+                    onClick={() => setActiveIndex(index)}
+                    onKeyDown={(event) => handlePhaseKeyDown(event, index)}
+                    className="grid min-h-14 w-full min-w-0 grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 rounded-lg px-1 py-2 text-left md:min-h-20 md:grid-cols-1 md:grid-rows-[1.5rem_auto] md:justify-items-center md:gap-2 md:px-1 md:text-center"
+                  >
+                    <span className={`relative z-10 flex h-6 w-6 justify-self-center items-center justify-center rounded-full border font-mono text-[10px] ${isActive ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-[#07120d]' : 'border-slate-400 bg-slate-50 text-slate-600 dark:border-slate-600 dark:bg-[#0b0f0d] dark:text-slate-300'}`}>
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className={`min-w-0 whitespace-nowrap text-sm font-medium md:whitespace-normal ${isActive ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-300'}`}>
+                      {phase.title}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <article id="sdlc-phase-detail" className="card">
+          <p className="mb-5 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+            {activePhase.title.toUpperCase()} / {sdlcModes[mode].toUpperCase()}
+          </p>
+          <div className="grid gap-5 md:grid-cols-3">
+            <div>
+              <h3 className="mb-2 font-mono text-sm font-semibold text-slate-700 dark:text-slate-300">Activity</h3>
+              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">{details.activity}</p>
+            </div>
+            <div>
+              <h3 className="mb-2 font-mono text-sm font-semibold text-slate-700 dark:text-slate-300">Tools I use</h3>
+              <ul className="flex flex-wrap gap-2">
+                {details.tools.map((tool) => (
+                  <li key={tool} className="rounded-md border border-slate-300 px-2 py-1 font-mono text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{tool}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="mb-2 font-mono text-sm font-semibold text-slate-700 dark:text-slate-300">What I verify</h3>
+              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">{details.verify}</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </Section>
   );
 }
 
@@ -277,6 +404,7 @@ export default function Home() {
       )}
       {skills?.length > 0 && <Section id="skills" eyebrow="02 / SKILLS" title="My Toolbox" subtitle="Technologies I use to bring ideas to life"><Skills skills={skills} /></Section>}
       {experience?.length > 0 && <Section id="experience" eyebrow="03 / EXPERIENCE" title="Where I've Worked"><Timeline items={experience} /></Section>}
+      <BuildProcess />
       {certificates?.length > 0 && <Section id="certificates" eyebrow="04 / EDUCATION & CREDENTIALS" title="Education & Certifications"><Certifications items={certificates} /></Section>}
       {projects?.length > 0 && (
         <Section id="projects" eyebrow="05 / PROJECTS" title="Projects">
