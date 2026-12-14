@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Award, ArrowRight, BookOpen, Briefcase, Check, Code2, Download, ExternalLink, GraduationCap, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { api, assetUrl, fmtDate, useApi } from '../api.js';
 import Section from '../components/Section.jsx';
@@ -114,26 +114,25 @@ function Skills({ skills }) {
 }
 
 function Timeline({ items }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 50%'] });
-  const line = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
   return (
-    <div ref={ref} className="relative pl-10">
-      <div className="absolute left-[7px] top-0 h-full w-0.5 bg-zinc-200 dark:bg-white/10" />
-      <motion.div style={{ scaleY: line }} className="absolute left-[7px] top-0 h-full w-0.5 origin-top bg-gradient-to-b from-indigo-500 via-violet-500 to-fuchsia-500" />
-      <ol className="space-y-8">
-        {items.map((e, i) => (
-          <motion.li key={e._id} className="relative" initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.5, delay: i * 0.05 }}>
-            <span className="absolute -left-10 top-6 flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 shadow-[0_0_16px] shadow-violet-500/70" />
-            <SpotlightCard>
-              <p className="font-mono text-xs tracking-wide text-violet-500">{fmtDate(e.startDate)} — {fmtDate(e.endDate)}{e.location && ` · ${e.location}`}</p>
-              <h3 className="mt-2 text-xl font-semibold">{e.role} <span className="text-zinc-400">@</span> <span className="gradient-text">{e.company}</span></h3>
-              <Markdown className="mt-3 text-sm">{e.description}</Markdown>
-            </SpotlightCard>
-          </motion.li>
+    <ol className="space-y-0 border-l border-slate-300 dark:border-slate-700">
+        {items.map((experience) => (
+          <li key={experience._id} className="relative pb-6 pl-6 last:pb-0 sm:pl-8">
+            <span className="absolute -left-[5px] top-5 h-2.5 w-2.5 rounded-full border-2 border-emerald-700 bg-slate-50 dark:border-emerald-400 dark:bg-[#0b0f0d]" />
+            <article className="card">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-mono text-xs text-emerald-700 dark:text-emerald-400">
+                  {fmtDate(experience.startDate)} — {fmtDate(experience.endDate)}
+                </p>
+                {experience.location && <p className="text-xs text-slate-500 dark:text-slate-400">{experience.location}</p>}
+              </div>
+              <h3 className="mt-3 text-lg font-semibold">{experience.role}</h3>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{experience.company}</p>
+              {experience.description && <Markdown className="mt-4 text-sm">{experience.description}</Markdown>}
+            </article>
+          </li>
         ))}
-      </ol>
-    </div>
+    </ol>
   );
 }
 
