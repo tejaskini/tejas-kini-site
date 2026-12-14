@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { Award, ArrowRight, BookOpen, Briefcase, Check, Code2, Download, ExternalLink, Globe, GraduationCap, Mail, MapPin, Phone, Send, Sparkles } from 'lucide-react';
+import { Award, ArrowRight, BookOpen, Briefcase, Check, Code2, Download, ExternalLink, GraduationCap, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { api, assetUrl, fmtDate, useApi } from '../api.js';
 import Section from '../components/Section.jsx';
 import Markdown from '../components/Markdown.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import SpotlightCard from '../components/SpotlightCard.jsx';
 import { AVAILABILITY } from '../availability.js';
+import { skillGroupLabels } from '../data/portfolioData.ts';
 
 function Hero({ profile, skills }) {
   const status = AVAILABILITY[profile.availability || 'open'];
@@ -73,45 +74,40 @@ function Hero({ profile, skills }) {
   );
 }
 
-function Marquee({ items }) {
-  if (!items.length) return null;
-  const row = [...items, ...items, ...items, ...items];
-  return (
-    <div className="marquee-wrap -mx-6 overflow-hidden border-y border-zinc-200/70 py-5 dark:border-white/5">
-      <div className="marquee-track flex w-max gap-10">
-        {[...row, ...row].map((s, i) => (
-          <span key={i} className="flex items-center gap-10 font-display text-xl font-semibold whitespace-nowrap text-zinc-400 transition hover:text-violet-500 md:text-2xl dark:text-zinc-600">
-            {s}<span className="text-violet-500/60">✦</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Skills({ skills }) {
-  const groups = Object.groupBy(skills, (s) => s.category || 'Other');
+  const normalizeCategory = (category) => {
+    const key = (category || 'Other').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (key === 'language' || key === 'languages') return 'Languages';
+    if (key === 'backend') return 'Backend';
+    if (key === 'database' || key === 'databases') return 'Databases';
+    if (['cloud', 'devops', 'cloud/devops', 'cloud & devops'].includes(key)) return 'Cloud/DevOps';
+    if (key === 'tool' || key === 'tools') return 'Tools';
+    return category || 'Other';
+  };
+  const groups = skills.reduce((result, skill) => {
+    const category = normalizeCategory(skill.category);
+    if (!result[category]) result[category] = [];
+    result[category].push(skill);
+    return result;
+  }, {});
+  const categories = [
+    ...skillGroupLabels.filter((category) => groups[category]),
+    ...Object.keys(groups).filter((category) => !skillGroupLabels.includes(category)),
+  ];
+
   return (
-    // Masonry columns: each card keeps its natural height, no stretched empty boxes.
-    <div className="gap-6 sm:columns-2 lg:columns-3">
-      {Object.entries(groups).map(([cat, list], gi) => (
-        <SpotlightCard key={cat} className="mb-6 break-inside-avoid" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: gi * 0.12 }}>
-          <h3 className="mb-5 text-lg font-semibold"><span className="gradient-text">{cat}</span></h3>
-          <ul className="space-y-4">
-            {list.map((s, i) => (
-              <li key={s._id}>
-                <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium">{s.name}</span><span className="text-zinc-500">{s.level * 20}%</span></div>
-                <div className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-white/5">
-                  <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500"
-                    initial={{ width: 0 }} whileInView={{ width: `${s.level * 20}%` }} viewport={{ once: true }}
-                    transition={{ duration: 1.1, delay: 0.2 + i * 0.08, ease: 'easeOut' }}
-                  />
-                </div>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((category) => (
+        <div key={category} className="card">
+          <h3 className="mb-4 font-mono text-sm font-semibold text-slate-700 dark:text-slate-200">{category}</h3>
+          <ul className="flex flex-wrap gap-2">
+            {groups[category].map((skill) => (
+              <li key={skill._id} className="rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-[#0b0f0d] dark:text-slate-200">
+                {skill.name}
               </li>
             ))}
           </ul>
-        </SpotlightCard>
+        </div>
       ))}
     </div>
   );
@@ -248,7 +244,6 @@ export default function Home() {
   return (
     <>
       <Hero profile={profile} skills={skills || []} />
-      <Marquee items={(skills || []).map((s) => s.name)} />
       {profile.bio && (
         <Section id="about" eyebrow="01 · About" title="About Me">
           <SpotlightCard className="!p-8"><Markdown className="prose-lg">{profile.bio}</Markdown></SpotlightCard>
