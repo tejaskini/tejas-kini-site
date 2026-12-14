@@ -201,30 +201,56 @@ function Contact({ profile }) {
       setStatus(err.status === 429 ? 'Too many messages — try again later.' : err.message);
     }
   };
-  const info = [[Mail, profile.email, `mailto:${profile.email}`], [Phone, profile.phone, `tel:${profile.phone}`], [MapPin, profile.location]];
   return (
     <div className="grid gap-8 md:grid-cols-5">
       <div className="space-y-4 md:col-span-2">
-        <p className="text-lg text-zinc-500 dark:text-zinc-400">Have a project in mind or just want to say hi? My inbox is always open — I'll get back to you soon.</p>
-        {info.filter(([, v]) => v).map(([Icon, v, href]) => (
-          <motion.a whileHover={{ x: 6 }} key={v} href={href} className="flex items-center gap-3 transition hover:text-violet-500">
-            <span className="rounded-xl border border-violet-500/20 bg-violet-500/10 p-3 text-violet-500"><Icon size={18} /></span>{v}
-          </motion.a>
-        ))}
+        <p className="text-lg text-slate-600 dark:text-slate-300">Have a project in mind or just want to say hi? My inbox is always open — I'll get back to you soon.</p>
+        {profile.email && (
+          <a href={`mailto:${profile.email}`} className="flex items-center gap-3 text-sm text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400">
+            <span className="rounded-lg border border-slate-300 p-2 text-emerald-700 dark:border-slate-700 dark:text-emerald-400"><Mail size={18} /></span>{profile.email}
+          </a>
+        )}
+        {profile.phone && (
+          <a href={`tel:${profile.phone}`} className="flex items-center gap-3 text-sm text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400">
+            <span className="rounded-lg border border-slate-300 p-2 text-emerald-700 dark:border-slate-700 dark:text-emerald-400"><Phone size={18} /></span>{profile.phone}
+          </a>
+        )}
+        {profile.location && (
+          <p className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-200">
+            <span className="rounded-lg border border-slate-300 p-2 text-emerald-700 dark:border-slate-700 dark:text-emerald-400"><MapPin size={18} /></span>{profile.location}
+          </p>
+        )}
       </div>
-      <SpotlightCard className="md:col-span-3">
-        <form onSubmit={submit} className="space-y-4">
+      <div className="card overflow-hidden !p-0 md:col-span-3">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+          <span className="font-mono text-xs text-slate-700 dark:text-slate-200">POST /api/messages</span>
+          <span className="font-mono text-xs text-slate-500">application/json</span>
+        </div>
+        <form onSubmit={submit} aria-busy={status === 'sending'} className="space-y-4 p-4 sm:p-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <input required className="input !py-3" placeholder="Your name" value={form.name} onChange={set('name')} />
-            <input required type="email" className="input !py-3" placeholder="Your email" value={form.email} onChange={set('email')} />
+            <label>
+              <span className="mb-1.5 block text-sm font-medium">Your name</span>
+              <input required autoComplete="name" className="input !py-3" value={form.name} onChange={set('name')} />
+            </label>
+            <label>
+              <span className="mb-1.5 block text-sm font-medium">Your email</span>
+              <input required type="email" autoComplete="email" className="input !py-3" value={form.email} onChange={set('email')} />
+            </label>
           </div>
-          <textarea required rows={5} className="input" placeholder="Your message" value={form.body} onChange={set('body')} />
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium">Your message</span>
+            <textarea required rows={5} className="input" value={form.body} onChange={set('body')} />
+          </label>
           <button disabled={status === 'sending'} className="btn-primary w-full justify-center !py-3">
             {status === 'sent' ? <><Check size={16} />Message sent — thank you!</> : status === 'sending' ? 'Sending…' : <><Send size={16} />Send Message</>}
           </button>
-          {status && !['sending', 'sent'].includes(status) && <p className="text-sm text-red-500">{status}</p>}
+          {status && status !== 'sending' && (
+            <p role={status === 'sent' ? 'status' : 'alert'} aria-live="polite" className={`text-sm ${status === 'sent' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+              {status === 'sent' ? 'Message sent — thank you!' : status}
+            </p>
+          )}
         </form>
-      </SpotlightCard>
+      </div>
     </div>
   );
 }
@@ -273,7 +299,7 @@ export default function Home() {
           <Link to="/blog" className="btn-ghost mt-8">All posts <ArrowRight size={14} /></Link>
         </Section>
       )}
-      <Section id="contact" eyebrow="07 · Contact" title="Let's Work Together"><Contact profile={profile} /></Section>
+      <Section id="contact" eyebrow="07 / CONTACT" title="Let's Work Together"><Contact profile={profile} /></Section>
     </>
   );
 }
